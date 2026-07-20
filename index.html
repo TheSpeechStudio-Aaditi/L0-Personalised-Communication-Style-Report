@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Speech Studio — Personality & Communication Assessment</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f7f7f5; --bg3: #f0efe9;
+    --text: #1a1a18; --text2: #6b6b67; --text3: #9b9b96;
+    --border: rgba(0,0,0,0.1); --border2: rgba(0,0,0,0.18);
+    --blue: #378ADD; --blue-bg: #E6F1FB; --blue-text: #0C447C;
+    --purple: #7F77DD; --purple-bg: #EEEDFE; --purple-text: #3C3489;
+    --teal: #1D9E75; --teal-bg: #E1F5EE; --teal-text: #085041;
+    --red-c: #E24B4A; --red-bg: #FCEBEB; --red-text: #791F1F;
+    --yellow-c: #EF9F27; --yellow-bg: #FAEEDA; --yellow-text: #633806;
+    --green-c: #639922; --green-bg: #EAF3DE; --green-text: #27500A;
+    --pink-c: #D4537E; --pink-bg: #FBEAF0; --pink-text: #72243E;
+    --radius: 8px; --radius-lg: 12px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+  .page { max-width: 680px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 2.5rem; padding-bottom: 1.25rem; border-bottom: 0.5px solid var(--border); }
+  .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--blue); }
+  .brand-name { font-size: 14px; font-weight: 500; color: var(--text2); letter-spacing: 0.02em; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; margin-bottom: 10px; }
+  h1 { font-size: 26px; font-weight: 600; color: var(--text); margin-bottom: 8px; line-height: 1.3; }
+  h2 { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  h3 { font-size: 15px; font-weight: 600; color: var(--text); }
+  .sub { font-size: 15px; color: var(--text2); line-height: 1.65; }
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; box-shadow: var(--shadow); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; padding: 11px 24px; border-radius: var(--radius); border: 0.5px solid var(--border2); background: var(--bg); color: var(--text); font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .btn:hover { background: var(--bg2); }
+  .btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn.primary:hover { background: #185FA5; border-color: #185FA5; }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-full { width: 100%; }
+
+  /* Intro */
+  #intro { }
+  .intro-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; margin-top: 1.75rem; box-shadow: var(--shadow); }
+  .intro-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 1.25rem 0 1.75rem; }
+  .step-item { background: var(--bg2); border-radius: var(--radius); padding: 14px; }
+  .step-num { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 4px; }
+  .step-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+  .step-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+  /* Name/email form */
+  .field-group { margin-bottom: 1.25rem; }
+  .field-group label { display: block; font-size: 13px; font-weight: 500; color: var(--text2); margin-bottom: 6px; }
+  .field-group input { width: 100%; padding: 11px 14px; border-radius: var(--radius); border: 0.5px solid var(--border2); background: var(--bg); font-size: 14px; color: var(--text); font-family: inherit; outline: none; transition: border-color 0.15s; }
+  .field-group input:focus { border-color: var(--blue); }
+  .field-group input::placeholder { color: var(--text3); }
+  .privacy-note { font-size: 12px; color: var(--text3); line-height: 1.5; margin-top: 1rem; padding: 10px 12px; background: var(--bg2); border-radius: var(--radius); }
+  .data-shared-note { background: var(--teal-bg); border: 0.5px solid var(--teal); border-radius: var(--radius); padding: 12px 14px; font-size: 13px; color: var(--teal-text); line-height: 1.55; margin-top: 1.25rem; display: flex; gap: 8px; align-items: flex-start; }
+  .data-shared-note svg { flex-shrink: 0; margin-top: 1px; }
+
+  /* Progress */
+  .prog-wrap { margin-bottom: 1.5rem; }
+  .prog-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); margin-bottom: 6px; }
+  .prog-track { height: 4px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+
+  /* Question */
+  .qcard { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.75rem; margin-bottom: 1.25rem; box-shadow: var(--shadow); }
+  .qtrait { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 10px; }
+  .qtext { font-size: 16px; color: var(--text); line-height: 1.65; margin-bottom: 1.5rem; }
+  .scale-wrap { }
+  .scale-opts { display: flex; gap: 8px; margin-bottom: 8px; }
+  .sBtn { flex: 1; height: 48px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--bg); color: var(--text2); font-size: 15px; font-weight: 500; cursor: pointer; transition: all 0.15s; font-family: inherit; }
+  .sBtn:hover { background: var(--bg2); border-color: var(--border2); }
+  .sBtn.sel-o { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-text); }
+  .sBtn.sel-d { background: var(--purple-bg); border-color: var(--purple); color: var(--purple-text); }
+  .scale-lbls { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; }
+  .qctr { font-size: 13px; color: var(--text2); }
+
+  /* Phase bridge */
+  .bridge-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 2rem; text-align: center; box-shadow: var(--shadow); }
+  .bridge-icon { width: 48px; height: 48px; border-radius: 50%; background: var(--teal-bg); display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+  .bridge-icon svg { width: 22px; height: 22px; stroke: var(--teal); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* Results */
+  .prof-header { background: var(--bg2); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; display: flex; gap: 14px; align-items: center; }
+  .avatar { width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; flex-shrink: 0; }
+  .score-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 1.5rem; }
+  .score-chip { background: var(--bg2); border-radius: var(--radius); padding: 12px 8px; text-align: center; }
+  .score-chip .val { font-size: 20px; font-weight: 600; }
+  .score-chip .lbl { font-size: 10px; color: var(--text2); margin-top: 3px; line-height: 1.3; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; }
+  .result-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; box-shadow: var(--shadow); }
+  .result-card h3 { margin-bottom: 1rem; padding-bottom: 8px; border-bottom: 0.5px solid var(--border); font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); }
+  .trait-row-r { margin-bottom: 12px; }
+  .trait-hdr { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .trait-lbl { font-size: 13px; font-weight: 500; color: var(--text); }
+  .trait-val { font-size: 12px; font-weight: 600; }
+  .bar-track { height: 6px; background: var(--bg2); border-radius: 99px; overflow: hidden; margin-bottom: 2px; }
+  .bar-fill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+  .trait-desc-sm { font-size: 11px; color: var(--text3); line-height: 1.4; }
+  .disc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .disc-cell { padding: 12px; border-radius: var(--radius); text-align: center; border: 0.5px solid var(--border); }
+  .disc-cell .dscore { font-size: 18px; font-weight: 600; margin-bottom: 2px; }
+  .disc-cell .dname { font-size: 11px; }
+  .insight-block { border-left: 3px solid var(--blue); padding: 1rem 1.25rem; background: var(--blue-bg); border-radius: 0 var(--radius) var(--radius) 0; margin-bottom: 1.25rem; }
+  .insight-block h3 { margin-bottom: 6px; font-size: 14px; color: var(--blue-text); }
+  .insight-block p { font-size: 13px; line-height: 1.65; color: #185FA5; }
+  .coaching-card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+  .coaching-card h3 { margin-bottom: 8px; font-size: 14px; }
+  .coaching-card p { font-size: 13px; color: var(--text2); line-height: 1.65; }
+  .tag { font-size: 12px; padding: 3px 10px; border-radius: 20px; font-weight: 500; display: inline-block; margin: 3px 3px 3px 0; }
+  .tag-f { background: var(--blue-bg); color: var(--blue-text); }
+  .tag-r { background: var(--red-bg); color: var(--red-text); }
+  .cta-card { background: var(--bg); border: 1.5px solid var(--blue); border-radius: var(--radius-lg); padding: 1.75rem; text-align: center; margin-top: 1.5rem; box-shadow: var(--shadow); }
+  .cta-card h2 { margin-bottom: 8px; }
+  .cta-card p { font-size: 14px; color: var(--text2); margin-bottom: 1.25rem; line-height: 1.6; }
+
+  /* AI output */
+  .ai-loading { text-align: center; padding: 2.5rem; }
+  .ai-spinner { width: 28px; height: 28px; border: 2px solid var(--border); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ai-section { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow); }
+  .ai-section-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text3); margin-bottom: 10px; padding-bottom: 8px; border-bottom: 0.5px solid var(--border); }
+  .ai-section-body { font-size: 13px; color: var(--text2); line-height: 1.75; white-space: pre-wrap; }
+
+  @media (max-width: 480px) {
+    .two-col { grid-template-columns: 1fr; }
+    .score-grid { grid-template-columns: repeat(3, 1fr); }
+    .intro-steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">THE SPEECH STUDIO</span>
+    <span style="font-size:13px;color:var(--text3);margin-left:6px">· Personality &amp; Communication Assessment</span>
+  </div>
+
+  <!-- NETLIFY FORM (hidden — receives submissions) -->
+  <form name="assessment-results" netlify netlify-honeypot="bot-field" hidden>
+    <input type="text" name="client-name" />
+    <input type="email" name="client-email" />
+    <input type="text" name="archetype" />
+    <input type="text" name="colour" />
+    <input type="text" name="openness" />
+    <input type="text" name="conscientiousness" />
+    <input type="text" name="extraversion" />
+    <input type="text" name="agreeableness" />
+    <input type="text" name="emotional-stability" />
+    <input type="text" name="drive-red" />
+    <input type="text" name="influence-yellow" />
+    <input type="text" name="steadiness-green" />
+    <input type="text" name="compliance-blue" />
+    <input type="text" name="focus-areas" />
+    <input type="text" name="submitted-at" />
+  </form>
+
+  <!-- NAME / EMAIL SCREEN -->
+  <div id="screen-register">
+    <div class="badge" style="background:var(--blue-bg);color:var(--blue-text)">The Speech Studio · Free induction assessment</div>
+    <h1 style="margin-bottom:8px">Before you begin</h1>
+    <p class="sub" style="margin-bottom:1.75rem">Enter your details so we can personalise your results and follow up with you.</p>
+    <div class="intro-card">
+      <div class="field-group">
+        <label for="reg-name">Full name</label>
+        <input type="text" id="reg-name" placeholder="e.g. Priya Sharma" autocomplete="name" />
+      </div>
+      <div class="field-group">
+        <label for="reg-email">Email address</label>
+        <input type="email" id="reg-email" placeholder="e.g. priya@email.com" autocomplete="email" />
+      </div>
+      <div class="privacy-note">🔒 Your details are kept private and only shared with The Speech Studio team.</div>
+      <div style="margin-top:1.25rem">
+        <button class="btn primary btn-full" id="reg-btn" onclick="registerAndContinue()">Continue to assessment →</button>
+        <p id="reg-error" style="font-size:12px;color:#E24B4A;margin-top:8px;display:none">Please enter your name and a valid email to continue.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div id="screen-intro" style="display:none">
+    <div class="badge" style="background:var(--blue-bg);color:var(--blue-text)">The Speech Studio · Free induction assessment</div>
+    <h1 id="intro-heading">Discover your personality &amp; communication profile</h1>
+    <p class="sub" style="margin-bottom:1.75rem">A professional assessment used in coaching to understand what drives you, what holds you back, and how you connect with others.</p>
+    <div class="intro-card">
+      <div class="intro-steps">
+        <div class="step-item">
+          <div class="step-num">Part 1</div>
+          <div class="step-title">OCEAN Profile</div>
+          <div class="step-desc">20 questions measuring your core psychological traits</div>
+        </div>
+        <div class="step-item">
+          <div class="step-num">Part 2</div>
+          <div class="step-title">Communication Colour</div>
+          <div class="step-desc">20 questions revealing how you connect with others</div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:1.25rem;line-height:1.6">Takes 5–7 minutes. There are no right or wrong answers — answer as you genuinely are, not as you think you should be.</p>
+      <button class="btn primary btn-full" onclick="startTest()">Begin assessment →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" style="display:none">
+    <div style="margin-bottom:8px">
+      <span class="badge" id="q-badge" style="background:var(--blue-bg);color:var(--blue-text)">Part 1 — OCEAN</span>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-meta"><span id="q-label">Question 1 of 40</span><span id="q-pct">3%</span></div>
+      <div class="prog-track"><div class="prog-fill" id="q-fill" style="width:3%;background:var(--blue)"></div></div>
+    </div>
+    <div class="qcard">
+      <div class="qtrait" id="q-trait"></div>
+      <div class="qtext" id="q-text"></div>
+      <div class="scale-wrap">
+        <div class="scale-opts" id="q-opts"></div>
+        <div class="scale-lbls"><span>Strongly disagree</span><span>Strongly agree</span></div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn" id="q-back" onclick="goBack()">← Back</button>
+      <span class="qctr" id="q-ctr">1 / 40</span>
+      <button class="btn primary" id="q-next" onclick="goNext()" disabled>Next →</button>
+    </div>
+  </div>
+
+  <!-- BRIDGE -->
+  <div id="screen-bridge" style="display:none">
+    <div class="bridge-card">
+      <div class="bridge-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <div class="badge" style="background:var(--teal-bg);color:var(--teal-text)">Part 1 complete</div>
+      <h2 style="margin-bottom:8px">OCEAN profile captured</h2>
+      <p class="sub" style="margin-bottom:1.5rem">Now for Part 2 — we'll identify your communication colour and how you naturally connect with the people around you.</p>
+      <button class="btn primary" onclick="continueToPart2()">Continue to Part 2 →</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="screen-results" style="display:none"></div>
+
+</div>
+
+<script>
+const oceanQs=[
+  {t:'O',l:'Openness',q:'I enjoy exploring new ideas and find intellectual discussions stimulating.'},
+  {t:'C',l:'Conscientiousness',q:'I plan carefully and always follow through on my commitments.'},
+  {t:'E',l:'Extraversion',q:'I feel energised after spending time with groups of people.'},
+  {t:'A',l:'Agreeableness',q:'I naturally consider how my decisions will affect others before acting.'},
+  {t:'N',l:'Emotional stability',q:'I often find myself worrying even when there is little real cause.'},
+  {t:'O',l:'Openness',q:'I enjoy trying different approaches rather than sticking to what I know.'},
+  {t:'C',l:'Conscientiousness',q:'I keep my workspace and schedule well organised at all times.'},
+  {t:'E',l:'Extraversion',q:'In social settings, I am usually the one to start conversations.'},
+  {t:'A',l:'Agreeableness',q:'I go out of my way to help others even when it is not required.'},
+  {t:'N',l:'Emotional stability',q:'Small setbacks can significantly affect my mood for the rest of the day.'},
+  {t:'O',l:'Openness',q:'I actively seek out creative or artistic experiences in my life.'},
+  {t:'C',l:'Conscientiousness',q:'I set clear personal goals and consistently track my progress toward them.'},
+  {t:'E',l:'Extraversion',q:'I prefer working in a team over working alone.'},
+  {t:'A',l:'Agreeableness',q:'I rarely feel the urge to argue or aggressively push my point.'},
+  {t:'N',l:'Emotional stability',q:'I tend to be self-critical even after making minor mistakes.'},
+  {t:'O',l:'Openness',q:'I am genuinely curious about people from different backgrounds and cultures.'},
+  {t:'C',l:'Conscientiousness',q:'I rarely procrastinate and complete things well before deadlines.'},
+  {t:'E',l:'Extraversion',q:'I am comfortable speaking in front of a group or presenting publicly.'},
+  {t:'A',l:'Agreeableness',q:'I find it easy to trust people I have just met.'},
+  {t:'N',l:'Emotional stability',q:'I find it difficult to stay calm under pressure or tight deadlines.'},
+];
+const discQs=[
+  {t:'D',l:'Drive',q:'When facing a challenge, I prefer to take charge and decide quickly rather than seek consensus.'},
+  {t:'I',l:'Influence',q:'I naturally bring energy and enthusiasm to a group and enjoy motivating those around me.'},
+  {t:'S',l:'Steadiness',q:'I prefer a stable, predictable environment and feel uncomfortable when things change suddenly.'},
+  {t:'C',l:'Compliance',q:'I like to thoroughly research and verify information before making any decision.'},
+  {t:'D',l:'Drive',q:'I am direct and results-focused — I would rather be effective than popular.'},
+  {t:'I',l:'Influence',q:'I enjoy being the centre of attention and find social interaction genuinely energising.'},
+  {t:'S',l:'Steadiness',q:'I am patient with others and prefer to support the group rather than lead it.'},
+  {t:'C',l:'Compliance',q:'I notice errors and inconsistencies that others tend to overlook.'},
+  {t:'D',l:'Drive',q:'I am comfortable making tough decisions even when they may upset people.'},
+  {t:'I',l:'Influence',q:'I communicate through stories and examples rather than data and structure.'},
+  {t:'S',l:'Steadiness',q:'Maintaining harmony in my relationships matters more to me than winning an argument.'},
+  {t:'C',l:'Compliance',q:'I prefer a clear process and defined steps over improvising as I go.'},
+  {t:'D',l:'Drive',q:'I get frustrated when meetings drift away from the core objective.'},
+  {t:'I',l:'Influence',q:'People describe me as warm, fun, and easy to talk to.'},
+  {t:'S',l:'Steadiness',q:'I am loyal and consistent — people can always rely on me to show up.'},
+  {t:'C',l:'Compliance',q:'I feel uncomfortable committing to something without all the relevant information.'},
+  {t:'D',l:'Drive',q:'I prefer brief, direct communication with no unnecessary detail.'},
+  {t:'I',l:'Influence',q:'I build connections quickly and can make almost anyone feel comfortable.'},
+  {t:'S',l:'Steadiness',q:'I find it difficult to say no even when I am overloaded.'},
+  {t:'C',l:'Compliance',q:'I hold myself and others to high standards and notice when quality slips.'},
+];
+const allQs=[...oceanQs,...discQs];
+let cur=0, ans=new Array(40).fill(null);
+let clientName='', clientEmail='';
+
+function show(id){
+  ['screen-register','screen-intro','screen-quiz','screen-bridge','screen-results'].forEach(s=>{
+    const el=document.getElementById(s);
+    if(el) el.style.display=s===id?'block':'none';
+  });
+}
+
+function registerAndContinue(){
+  const n=document.getElementById('reg-name').value.trim();
+  const e=document.getElementById('reg-email').value.trim();
+  const emailOk=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+  if(!n||!emailOk){document.getElementById('reg-error').style.display='block';return;}
+  document.getElementById('reg-error').style.display='none';
+  clientName=n; clientEmail=e;
+  showIntro();
+}
+
+const oMeta={
+  O:{name:'Openness',color:'#378ADD',tc:'#0C447C',bg:'#E6F1FB',
+     low:'Prefers proven methods and practical thinking.',
+     mid:'Balances creativity with practicality.',
+     high:'Naturally curious, imaginative, drawn to new ideas.'},
+  C:{name:'Conscientiousness',color:'#1D9E75',tc:'#085041',bg:'#E1F5EE',
+     low:'Spontaneous and flexible; may struggle with follow-through.',
+     mid:'Reasonably organised with room to adapt.',
+     high:'Highly disciplined, goal-driven, dependable.'},
+  E:{name:'Extraversion',color:'#D4537E',tc:'#72243E',bg:'#FBEAF0',
+     low:'Recharges alone; prefers depth over breadth in relationships.',
+     mid:'Comfortable in social settings but values solitude too.',
+     high:'Energised by people; confident and expressive communicator.'},
+  A:{name:'Agreeableness',color:'#EF9F27',tc:'#633806',bg:'#FAEEDA',
+     low:'Direct and competitive; prioritises results over harmony.',
+     mid:'Balances cooperation with healthy assertiveness.',
+     high:'Warm, empathetic, natural team player and collaborator.'},
+  N:{name:'Emotional stability',color:'#7F77DD',tc:'#3C3489',bg:'#EEEDFE',
+     low:'Calm under pressure; recovers quickly from setbacks.',
+     mid:'Manages stress reasonably; some situations affect focus.',
+     high:'Experiences emotions intensely; sensitive to criticism and stress.'},
+};
+const dMeta={
+  D:{name:'Red — driven',short:'Red',color:'#E24B4A',bg:'#FCEBEB',tc:'#791F1F'},
+  I:{name:'Yellow — influential',short:'Yellow',color:'#EF9F27',bg:'#FAEEDA',tc:'#633806'},
+  S:{name:'Green — steady',short:'Green',color:'#639922',bg:'#EAF3DE',tc:'#27500A'},
+  C:{name:'Blue — precise',short:'Blue',color:'#378ADD',bg:'#E6F1FB',tc:'#0C447C'},
+};
+
+function show(id){
+  ['screen-register','screen-intro','screen-quiz','screen-bridge','screen-results'].forEach(s=>{
+    const el=document.getElementById(s);
+    if(el) el.style.display=s===id?'block':'none';
+  });
+}
+
+function startTest(){
+  show('screen-quiz');
+  renderQ();
+}
+function continueToPart2(){show('screen-quiz');renderQ();}
+
+// Personalise intro heading when it appears
+function showIntro(){
+  show('screen-intro');
+  const heading=document.getElementById('intro-heading');
+  if(heading && clientName) heading.textContent='Welcome, '+clientName.split(' ')[0]+'!';
+}
+
+function renderQ(){
+  const q=allQs[cur];
+  const isO=cur<20;
+  const sc=isO?'sel-o':'sel-d';
+  const meta=isO?oMeta[q.t]:dMeta[q.t];
+  const badge=document.getElementById('q-badge');
+  badge.textContent=isO?'Part 1 — OCEAN ('+oMeta[q.t].name+')':'Part 2 — Communication colour ('+dMeta[q.t].name+')';
+  badge.style.background=isO?'#E6F1FB':'#EEEDFE';
+  badge.style.color=isO?'#0C447C':'#3C3489';
+  document.getElementById('q-fill').style.background=isO?'#378ADD':'#7F77DD';
+  document.getElementById('q-trait').textContent=(isO?'OCEAN — ':'Colour — ')+meta.name;
+  document.getElementById('q-text').textContent=q.q;
+  const opts=document.getElementById('q-opts');
+  opts.innerHTML='';
+  for(let v=1;v<=5;v++){
+    const b=document.createElement('button');
+    b.className='sBtn'+(ans[cur]===v?' '+sc:'');
+    b.textContent=v;
+    const vv=v;
+    b.onclick=()=>{
+      ans[cur]=vv;
+      document.querySelectorAll('.sBtn').forEach((x,i)=>{x.className='sBtn'+(i+1===vv?' '+sc:'')});
+      document.getElementById('q-next').disabled=false;
+    };
+    opts.appendChild(b);
+  }
+  const pct=Math.round(((cur+1)/40)*100);
+  document.getElementById('q-label').textContent='Question '+(cur+1)+' of 40';
+  document.getElementById('q-pct').textContent=pct+'%';
+  document.getElementById('q-fill').style.width=pct+'%';
+  document.getElementById('q-ctr').textContent=(cur+1)+' / 40';
+  document.getElementById('q-back').disabled=cur===0;
+  document.getElementById('q-next').disabled=ans[cur]===null;
+  document.getElementById('q-next').textContent=cur===39?'See my results →':'Next →';
+}
+
+function goBack(){if(cur>0){cur--;renderQ();}}
+function goNext(){
+  if(ans[cur]===null)return;
+  if(cur===19){cur++;show('screen-bridge');return;}
+  if(cur<39){cur++;renderQ();}
+  else{buildResults();}
+}
+
+function calcP(arr){return arr.length?Math.round((arr.reduce((a,b)=>a+b,0)/arr.length-1)/4*100):50;}
+
+function buildResults(){
+  const oS={};
+  ['O','C','E','A','N'].forEach(t=>{oS[t]=calcP(oceanQs.map((q,i)=>q.t===t?ans[i]:null).filter(v=>v!==null))});
+  const dS={};
+  ['D','I','S','C'].forEach(t=>{dS[t]=calcP(discQs.map((q,i)=>q.t===t?ans[20+i]:null).filter(v=>v!==null))});
+  const dom=['D','I','S','C'].reduce((a,b)=>dS[a]>=dS[b]?a:b);
+  const dm=dMeta[dom];
+
+  const archetypes={
+    D:{hiN:'The reactive achiever',hiC:'The precision driver',def:'The results engine'},
+    I:{hiO:'The creative catalyst',hiN:'The passionate advocate',def:'The energising influencer'},
+    S:{hiN:'The empathetic supporter',hiA:'The trusted anchor',def:'The steady backbone'},
+    C:{hiN:'The critical perfectionist',hiO:'The analytical explorer',def:'The detail strategist'},
+  };
+  let arch=archetypes[dom].def;
+  if(dom==='D'&&oS.N>65)arch=archetypes.D.hiN;
+  else if(dom==='D'&&oS.C>65)arch=archetypes.D.hiC;
+  else if(dom==='I'&&oS.O>65)arch=archetypes.I.hiO;
+  else if(dom==='I'&&oS.N>65)arch=archetypes.I.hiN;
+  else if(dom==='S'&&oS.N>65)arch=archetypes.S.hiN;
+  else if(dom==='S'&&oS.A>65)arch=archetypes.S.hiA;
+  else if(dom==='C'&&oS.N>65)arch=archetypes.C.hiN;
+  else if(dom==='C'&&oS.O>65)arch=archetypes.C.hiO;
+
+  const archDesc={
+    'The reactive achiever':'You are wired for results, but emotional intensity can derail your momentum at critical moments.',
+    'The precision driver':'You combine drive with structure — you want results and you want them done right.',
+    'The results engine':'Outcome-obsessed and direct. You move fast and expect others to keep up.',
+    'The creative catalyst':'You generate ideas faster than most can implement them. Your gift is inspiration.',
+    'The passionate advocate':'You feel deeply and communicate that passion — powerful but sometimes overwhelming.',
+    'The energising influencer':'You make people feel seen, heard, and motivated. A natural people leader.',
+    'The empathetic supporter':'You absorb others\' stress and carry it quietly — your challenge is self-protection.',
+    'The trusted anchor':'Your warmth and consistency create safety for everyone around you.',
+    'The steady backbone':'Calm, reliable, conflict-averse. You hold teams together behind the scenes.',
+    'The critical perfectionist':'Your standards are high — and so is your inner critic.',
+    'The analytical explorer':'Curious and precise. You explore deeply before you commit.',
+    'The detail strategist':'You see what others miss. Your power is in the precision of your thinking.',
+  };
+
+  const insights={
+    D:{hiN:'Your drive is a major asset, but stress reactivity can derail momentum at critical moments. The key growth area is learning to stay controlled under pressure without losing your competitive edge.',
+       def:'You are wired for outcomes. The coaching gap is influence — learning to bring people with you rather than bulldozing through will multiply your impact significantly.'},
+    I:{hiN:'Your energy draws people in, but emotional sensitivity means your confidence can fluctuate publicly. Building a stable inner foundation will make your impact consistent, not just occasional.',
+       def:'You connect brilliantly with people. The growth edge is depth — pairing your natural warmth with substance and structure so you are taken as seriously as you deserve.'},
+    S:{hiN:'Your desire to keep peace is admirable, but internalising others\' emotions is costing you. The key area is boundary-setting and self-advocacy without sacrificing your natural warmth.',
+       def:'Your steadiness is a rare and valuable quality. The coaching gap is assertiveness — learning to hold your ground and express your needs without guilt.'},
+    C:{hiN:'Your precision is exceptional, but your inner critic is often turned inward as much as outward. Perfectionism and self-criticism are likely slowing your progress and affecting your relationships.',
+       def:'You think more clearly than most people in the room. The growth edge is communication — translating your depth of thinking into a style others can follow and act on.'},
+  };
+
+  const styleDesc={
+    D:'You come across as direct, confident, and decisive. Greens see you as pushy. Yellows find you too serious. Blues feel you skip important detail. Reds love your style.',
+    I:'You come across as warm, energetic, and engaging. Reds find you unfocused. Blues see you as superficial. Greens feel overwhelmed by your pace. Yellows love your energy.',
+    S:'You come across as calm, warm, and deeply reliable. Reds see you as indecisive. Yellows find you too quiet. Blues wish you were more specific. Greens feel immediately safe with you.',
+    C:'You come across as thorough, thoughtful, and precise. Reds find you too slow. Yellows see you as a killjoy. Greens feel you are overly critical. Blues deeply respect your standards.',
+  };
+
+  const focusAreas=[];
+  if(oS.N>60)focusAreas.push({l:'Stress resilience',r:false});
+  if(oS.C<45)focusAreas.push({l:'Accountability systems',r:false});
+  if(oS.A<40)focusAreas.push({l:'Empathy & listening',r:false});
+  if(oS.E<40)focusAreas.push({l:'Visibility & presence',r:false});
+  if(dom==='S')focusAreas.push({l:'Assertiveness',r:false});
+  if(dom==='D')focusAreas.push({l:'Influence without dominance',r:false});
+  if(dom==='I')focusAreas.push({l:'Execution & follow-through',r:false});
+  if(dom==='C')focusAreas.push({l:'Communicating with clarity',r:false});
+  if(oS.N>65)focusAreas.push({l:'Emotional reactivity',r:true});
+  if(oS.C<35)focusAreas.push({l:'Procrastination risk',r:true});
+  if(focusAreas.length<2)focusAreas.push({l:'Communication fluency',r:false});
+
+  const insight=oS.N>65?insights[dom].hiN:insights[dom].def;
+  const level=t=>oS[t]<40?'low':oS[t]<65?'mid':'high';
+
+  const container=document.getElementById('screen-results');
+
+  // ── CLIENT-FACING VIEW ── Big Five traits + archetype name only ──
+  const firstName = clientName ? clientName.split(' ')[0] : 'You';
+  const oceanDescClient = {
+    O:{ low:'You are practical and grounded. You prefer what is proven and trust your own experience.',
+        mid:'You balance creativity with pragmatism. You are open to new ideas when they serve a purpose.',
+        high:'You are naturally curious and imaginative. You thrive when exploring new ideas and perspectives.'},
+    C:{ low:'You are spontaneous and flexible. You work best when given freedom rather than rigid structure.',
+        mid:'You are reasonably organised and reliable, adapting when circumstances change.',
+        high:'You are disciplined and dependable. You set high standards and follow through consistently.'},
+    E:{ low:'You recharge through quiet and solitude. You prefer deep one-on-one conversations over large groups.',
+        mid:'You are comfortable in social situations but equally value your own space and reflection time.',
+        high:'You are energised by people and interaction. You communicate with confidence and natural warmth.'},
+    A:{ low:'You are direct and results-focused. You speak your mind and prioritise outcomes over keeping the peace.',
+        mid:'You balance cooperation with assertiveness — knowing when to collaborate and when to push back.',
+        high:'You are warm, empathetic, and naturally supportive. People feel heard and valued around you.'},
+    N:{ low:'You are emotionally steady and resilient. You handle pressure with calm and recover quickly from setbacks.',
+        mid:'You manage most situations well, though certain pressures can temporarily affect your focus.',
+        high:'You feel emotions deeply and are highly self-aware. Your sensitivity is a strength when channelled well.'},
+  };
+
+  container.innerHTML=`
+    <div class="badge" style="background:var(--teal-bg);color:var(--teal-text)">Your Big Five profile</div>
+    <h1 style="margin-bottom:6px">Here's what we found, ${firstName}</h1>
+    <p class="sub" style="margin-bottom:1.75rem">Your Big Five personality profile — the psychological foundation that shapes how you think, communicate, and grow.</p>
+
+    <div id="r-ocean-traits"></div>
+
+    <div style="background:var(--bg2);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.25rem;text-align:center">
+      <p style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text3);margin-bottom:10px">Your personality archetype</p>
+      <p style="font-size:22px;font-weight:700;color:var(--text);margin-bottom:8px">${arch}</p>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;max-width:420px;margin:0 auto">${archDesc[arch]||''}</p>
+    </div>
+
+    <div style="background:var(--blue-bg);border:0.5px solid var(--blue);border-radius:var(--radius-lg);padding:1.5rem;margin-bottom:1.25rem;">
+      <p style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--blue-text);margin-bottom:8px">🔒 Your full coaching analysis</p>
+      <p style="font-size:14px;color:#185FA5;line-height:1.65;">Your full coaching analysis will be prepared by THE SPEECH STUDIO and shared with you in your next 1-on-1.</p>
+    </div>
+
+    <div class="cta-card">
+      <h2 style="margin-bottom:8px">Ready to go deeper?</h2>
+      <p>Your coach has access to your full profile. Book your consultation to walk through what it means for you — and how the programme is designed around your specific results.</p>
+      <p style="font-size:13px;font-weight:600;color:var(--blue-text);margin:0">Contact The Speech Studio to book your session.</p>
+    </div>
+  `;
+
+  // Render Big Five trait bars (level labels only, no percentages shown to client)
+  const traitsContainer = document.getElementById('r-ocean-traits');
+  ['O','C','E','A','N'].forEach(t=>{
+    const m=oMeta[t];
+    const lv=oS[t]<40?'low':oS[t]<65?'mid':'high';
+    const lvLabel=lv==='low'?'Lower range':lv==='mid'?'Mid range':'Higher range';
+    const lvColor=lv==='low'?'#6b6b67':lv==='mid'?m.tc:m.tc;
+    const barW=oS[t];
+    traitsContainer.innerHTML+=`
+      <div style="background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:10px;box-shadow:var(--shadow)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:14px;font-weight:600;color:var(--text)">${m.name}</span>
+          <span style="font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;background:${m.bg||'#f0f0f0'};color:${m.tc}">${lvLabel}</span>
+        </div>
+        <div style="height:6px;background:var(--bg2);border-radius:99px;overflow:hidden;margin-bottom:8px">
+          <div style="height:100%;width:0%;background:${m.color};border-radius:99px;transition:width 1s ease" data-w="${barW}%"></div>
+        </div>
+        <p style="font-size:13px;color:var(--text2);line-height:1.55">${oceanDescClient[t][lv]}</p>
+      </div>`;
+  });
+
+  show('screen-results');
+  setTimeout(()=>{document.querySelectorAll('[data-w]').forEach(el=>{el.style.width=el.dataset.w;});},150);
+
+  // ── FULL DATA → GOOGLE SHEETS ──
+  const focusLabels=focusAreas.map(f=>f.l).join(', ');
+  const riskLabels=focusAreas.filter(f=>f.r).map(f=>f.l).join(', ')||'None flagged';
+  const SHEET_URL='https://script.google.com/macros/s/AKfycbyMCL-WHHSj70jMbxvwA9XC2qsCPqoFqZZ7pB3FtGeOM-GLQtMQUXSZn5GtqwNdtVq2Mg/exec';
+  const payload=new URLSearchParams({
+    name: clientName||'Anonymous',
+    email: clientEmail||'Not provided',
+    archetype: arch,
+    colour: dm.name,
+    openness: oS.O+'%',
+    conscientiousness: oS.C+'%',
+    extraversion: oS.E+'%',
+    agreeableness: oS.A+'%',
+    emotionalStability: oS.N+'%',
+    driveRed: dS.D+'%',
+    influenceYellow: dS.I+'%',
+    steadinessGreen: dS.S+'%',
+    complianceBlue: dS.C+'%',
+    focusAreas: focusLabels,
+    riskFlags: riskLabels,
+    coachingInsight: insight,
+    communicationStyle: styleDesc[dom],
+  });
+  fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:payload}).catch(()=>{});
+
+  // Transparency notice
+  const notice = document.createElement('div');
+  notice.className = 'data-shared-note';
+  notice.style.marginTop='1.25rem';
+  notice.innerHTML = `<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>Your results have been securely shared with The Speech Studio team. Your coach will review your full profile before your session.</span>`;
+  document.getElementById('screen-results').appendChild(notice);
+}
+</script>
+<div style="text-align:center;padding:2rem 1rem 1.5rem;font-size:12px;color:#9b9b96;border-top:0.5px solid rgba(0,0,0,0.08);margin-top:2rem">
+  <span style="font-weight:600;color:#6b6b67;letter-spacing:0.05em">THE SPEECH STUDIO</span> &nbsp;·&nbsp; Personality &amp; Communication Assessment
+</div>
+</body>
+</html>
